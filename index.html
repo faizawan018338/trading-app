@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="index.java"></script>
+</head>
+<body class="bg-slate-900 text-white font-sans">
+    <div class="max-w-4xl mx-auto p-10">
+        <header class="flex justify-between border-b border-gray-700 pb-5 mb-10">
+            <h1 class="text-3xl font-bold text-blue-500">FAIZWAN <span class="text-white text-sm">Quant Lab</span></h1>
+            <div id="status-badge" class="px-3 py-1 rounded text-xs">Connecting...</div>
+        </header>
+
+        <div id="trading-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            </div>
+
+        <div class="mt-20 p-6 bg-gray-800 rounded-xl border-l-4 border-blue-500">
+            <h3 class="text-gray-400 text-sm uppercase">Nginx Routing Trace</h3>
+            <p id="server-id" class="text-2xl font-mono text-green-400 mt-2">Fetching Server Source...</p>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            try {
+                // Yahan aap apne Nginx Load Balancer ka Public IP dalenge
+                const response = await fetch('http://YOUR_LOAD_BALANCER_IP/api/data');
+                const result = await response.json();
+                
+                // Server ID update karein (Load Balancing test karne ke liye)
+                document.getElementById('server-id').innerText = `Response from: ${result.server}`;
+                document.getElementById('status-badge').className = "px-3 py-1 rounded text-xs bg-green-500 text-white";
+                document.getElementById('status-badge').innerText = "Live: Systems Healthy";
+
+                // Data Display
+                const grid = document.getElementById('trading-grid');
+                grid.innerHTML = result.data.map(item => `
+                    <div class="bg-gray-800 p-6 rounded-lg shadow-xl">
+                        <div class="text-gray-400">${item.pair}</div>
+                        <div class="text-2xl font-bold">${item.price}</div>
+                        <div class="text-sm ${item.trend === 'UP' ? 'text-green-400' : 'text-red-400'}">${item.trend}</div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('server-id').innerText = "Error Connecting to Load Balancer";
+            }
+        }
+        setInterval(fetchData, 3000); // Har 3 second baad refresh
+        fetchData();
+    </script>
+</body>
+</html>
